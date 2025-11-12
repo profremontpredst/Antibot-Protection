@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Antibot Protection | AI-фильтрация ботов для форм и квизов</title>
+  <meta name="description" content="Многоуровневая защита от ботов: поведенческий анализ, черные списки, AI-классификация. Для любых форм и квизов." />
+  <style>
+    :root{
+      --bg:#ffffff;
+      --ink:#1f2a37;
+      --muted:#6b7280;
+      --brand:#0a3d62;
+      --accent:#ff6b6b;
+      --stroke:#e5e7eb;
+      --chip:#f3f4f6;
+      --card:#ffffff;
+      --shadow:0 10px 30px rgba(10,61,98,.08);
+      --radius:16px;
+      --radiusSm:12px;
+      --radiusLg:24px;
+      --max:1080px;
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{
+      margin:0; font-family:system-ui,-apple-system,Segoe UI,Roboto,Ubuntu,Cantarell,"Noto Sans","Helvetica Neue",Arial,"Apple Color Emoji","Segoe UI Emoji";
+      background:var(--bg); color:var(--ink); line-height:1.6;
+    }
+    a{color:var(--brand); text-decoration:none}
+    a:hover{text-decoration:underline}
+    .container{max-width:var(--max); margin:0 auto; padding:0 20px}
+    header{
+      position:sticky; top:0; z-index:50; background:#ffffffd6; backdrop-filter:saturate(120%) blur(8px);
+      border-bottom:1px solid var(--stroke)
+    }
+    .nav{display:flex; align-items:center; justify-content:space-between; padding:14px 0}
+    .brand{display:flex; align-items:center; gap:12px; font-weight:800; color:var(--brand)}
+    .brand .logo{width:36px; height:36px; border-radius:50%; display:grid; place-items:center; background:#e6eef6; font-weight:900}
+    .menu{display:flex; gap:18px; flex-wrap:wrap}
+    .btn{display:inline-flex; align-items:center; justify-content:center; gap:8px; padding:12px 16px; border-radius:12px; border:1px solid var(--stroke); background:#fff; font-weight:700; cursor:pointer}
+    .btn.primary{background:var(--accent); color:#fff; border-color:transparent}
+    .btn.primary:hover{filter:brightness(.98)}
+    .btn.outline{border-color:var(--brand); color:var(--brand); background:#fff}
+    .btn.ghost{background:#fff}
+    .hero{padding:56px 0 24px}
+    .hero .wrap{display:grid; grid-template-columns:1.2fr .8fr; gap:36px; align-items:center}
+    .eyebrow{display:inline-flex; gap:8px; align-items:center; padding:6px 10px; border:1px solid var(--stroke); background:var(--chip); border-radius:999px; font-size:13px; color:var(--muted)}
+    h1{font-size:36px; line-height:1.15; margin:14px 0 10px; color:var(--brand)}
+    .lead{font-size:18px; color:var(--muted); margin-bottom:18px}
+    .stats{display:flex; gap:16px; flex-wrap:wrap; margin:18px 0}
+    .chip{background:var(--chip); padding:8px 12px; border-radius:999px; font-weight:600; font-size:14px}
+    .card{
+      background:var(--card); border:1px solid var(--stroke); border-radius:var(--radius);
+      box-shadow:var(--shadow); padding:20px;
+    }
+    .code{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,"Liberation Mono","Courier New",monospace; font-size:13px; background:#0a3d6210; padding:14px; border-radius:12px; border:1px dashed #0a3d6230; overflow:auto}
+    .grid-3{display:grid; grid-template-columns:repeat(3,1fr); gap:16px}
+    .grid-2{display:grid; grid-template-columns:repeat(2,1fr); gap:16px}
+    h2{font-size:26px; margin:8px 0 6px; color:var(--brand)}
+    h3{font-size:18px; margin:6px 0 4px}
+    .muted{color:var(--muted)}
+    section{padding:32px 0}
+    .list{display:grid; gap:10px}
+    .list li{display:flex; gap:10px}
+    .tick{color:#10b981; font-weight:900}
+    .warn{color:#b45309; font-weight:800}
+    .pricing{display:grid; grid-template-columns:repeat(3,1fr); gap:16px}
+    .price .title{font-weight:800}
+    .price .amount{font-size:28px; font-weight:900; color:var(--brand)}
+    .footer{border-top:1px solid var(--stroke); padding:22px 0; color:var(--muted)}
+    .badge{display:inline-flex; align-items:center; gap:8px; padding:6px 10px; border-radius:999px; background:#f9fafb; border:1px solid var(--stroke); font-weight:700; font-size:13px; color:var(--brand)}
+    .kbd{font-family:inherit; font-weight:700; background:#f3f4f6; border:1px solid var(--stroke); padding:0 6px; border-radius:6px}
+    .row{display:flex; gap:10px; flex-wrap:wrap}
+    .input{width:100%; padding:14px 12px; border:1px solid var(--stroke); border-radius:12px; font-size:16px}
+    form{display:grid; gap:10px}
+    .small{font-size:12px; color:var(--muted)}
+    .cta{display:flex; gap:10px; flex-wrap:wrap}
+    .pill{display:inline-flex; align-items:center; gap:6px; padding:8px 12px; border-radius:999px; background:#f3f4f6; border:1px solid var(--stroke); font-weight:600}
+    .mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+    .tag{background:#e7eef7; color:var(--brand); padding:6px 10px; border-radius:999px; font-weight:700; font-size:12px}
+    .note{background:#fef3c7; border:1px solid #fde68a; color:#92400e; padding:10px 12px; border-radius:10px; font-size:14px}
+    .success{background:#ecfdf5; border:1px solid #a7f3d0; color:#065f46; padding:10px 12px; border-radius:10px; font-size:14px}
+    @media (max-width:1024px){.hero .wrap{grid-template-columns:1fr}}
+    @media (max-width:780px){
+      .grid-3,.pricing{grid-template-columns:1fr}
+      .grid-2{grid-template-columns:1fr}
+      h1{font-size:30px}
+      .nav .menu{display:none}
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="container nav">
+      <div class="brand">
+        <div class="logo">AP</div>
+        Antibot Protection
+      </div>
+      <nav class="menu">
+        <a href="#how">Технология</a>
+        <a href="#protection">Защита</a>
+        <a href="#partner">Партнёрка</a>
+        <a href="#pricing">Тарифы</a>
+        <a href="#try" class="btn outline">Тест 7 дней</a>
+      </nav>
+      <a href="#try" class="btn primary">Подключить</a>
+    </div>
+  </header>
+
+  <section class="hero">
+    <div class="container wrap">
+      <div>
+        <span class="eyebrow">Многоуровневая защита форм и квизов • API • White-label</span>
+        <h1>AI-фильтрация ботов для чистых лидов</h1>
+        <p class="lead">Поведенческий анализ, черные списки и AI-классификация выявляют ботов до отправки формы. <b>Многоуровневая защита</b> с регулярным обновлением баз + <b>точная настройка</b> чувствительности.</p>
+        <div class="stats">
+          <span class="chip">−70% мусорных заявок</span>
+          <span class="chip">Многоуровневая защита</span>
+          <span class="chip">Настройка чувствительности</span>
+        </div>
+        <div class="cta">
+          <a href="#try" class="btn primary">Протестировать 7 дней</a>
+          <a href="#partner" class="btn ghost">Партнёрка 30%</a>
+        </div>
+        <p class="small">База ботов регулярно пополняется • Работает на любых формах и квизах</p>
+      </div>
+
+      <div class="card">
+        <h3 style="margin-top:0">Подключение за 5 минут</h3>
+        <p class="muted" style="margin-top:-4px">Скрипт, iframe или API — под любой стек</p>
+        <div class="code" id="snippet"><span class="mono">&lt;script src="https://api.antibot.ru/sdk.js"&gt;&lt;/script&gt;<br/>&lt;script&gt;<br/>Antibot.init({<br/>  sensitivity: "medium", // low/medium/high<br/>  blacklist: true // блокировка по базе ботов<br/>});<br/>&lt;/script&gt;</span></div>
+        <div class="row">
+          <button class="btn outline" id="copy">Скопировать код</button>
+          <span class="badge">Анализ за 0.3 сек</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="how">
+    <div class="container">
+      <h2>Как работает защита</h2>
+      <div class="grid-3">
+        <div class="card">
+          <h3>1. Поведенческий анализ</h3>
+          <p class="muted">Тайминги кликов, паттерны ввода, движения мыши. AI-оценка неестественного поведения пользователя.</p>
+        </div>
+        <div class="card">
+          <h3>2. Черные списки</h3>
+          <p class="muted">База известных ботов и спам-систем. <b>Регулярное пополнение</b> новыми номерами и идентификаторами.</p>
+        </div>
+        <div class="card">
+          <h3>3. AI-классификация</h3>
+          <p class="muted">GPT-анализ паттернов поведения. Определение ботов по множеству параметров одновременно.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="protection">
+    <div class="container">
+      <h2>Защита от всех типов угроз</h2>
+      <div class="grid-2">
+        <div class="card">
+          <ul class="list">
+            <li><span class="tick">✔</span> <b>Боты-парсеры</b> — определение по скорости и паттернам поведения</li>
+            <li><span class="tick">✔</span> <b>Скрипты сбора</b> — анализ неестественной активности</li>
+            <li><span class="tick">✔</span> <b>Тестовые запросы</b> — фильтрация по поведенческим метрикам</li>
+            <li><span class="tick">✔</span> <b>Спам-боты</b> — регулируемая чувствительность анализа</li>
+          </ul>
+        </div>
+        <div class="card">
+          <ul class="list">
+            <li><span class="warn">⚑</span> Не блокирует живых пользователей</li>
+            <li><span class="warn">⚑</span> Работает с любыми формами и квизами</li>
+            <li><span class="warn">⚑</span> Подробная статистика по каждому случаю</li>
+            <li><span class="warn">⚑</span> Многоуровневая система проверок</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="partner">
+    <div class="container">
+      <h2>Партнёрская программа для агентств</h2>
+      <div class="grid-3">
+        <div class="card"><h3>30% с каждого платежа</h3><p class="muted">Пожизненные отчисления с клиентов, которых вы привлекли.</p></div>
+        <div class="card"><h3>White-label решение</h3><p class="muted">Ваш брендинг, ваш домен. Полная white-label версия.</p></div>
+        <div class="card"><h3>Готовые отчёты</h3><p class="muted">Шаблоны "до/после" для демонстрации эффективности клиентам.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="pricing">
+    <div class="container">
+      <h2>Тарифы</h2>
+      <div class="pricing">
+        <div class="card price">
+          <div class="title">Start</div>
+          <div class="amount">5 000 ₽/мес</div>
+          <p class="muted">до 50 000 проверок</p>
+          <ul class="list">
+            <li><span class="tick">✔</span> Базовая защита</li>
+            <li><span class="tick">✔</span> Черные списки</li>
+            <li><span class="tick">✔</span> Статистика</li>
+          </ul>
+          <a href="#try" class="btn outline" style="margin-top:10px">Тест 7 дней</a>
+        </div>
+        <div class="card price" style="border-width:2px">
+          <div class="title">Pro</div>
+          <div class="amount">15 000 ₽/мес</div>
+          <p class="muted">до 300 000 проверок</p>
+          <ul class="list">
+            <li><span class="tick">✔</span> Регулируемая чувствительность</li>
+            <li><span class="tick">✔</span> AI-анализ поведения</li>
+            <li><span class="tick">✔</span> Детальная аналитика</li>
+          </ul>
+          <a href="#try" class="btn primary" style="margin-top:10px">Тест 7 дней</a>
+        </div>
+        <div class="card price">
+          <div class="title">Agency</div>
+          <div class="amount">от 25 000 ₽/мес</div>
+          <p class="muted">white-label + API</p>
+          <ul class="list">
+            <li><span class="tick">✔</span> White-label версия</li>
+            <li><span class="tick">✔</span> Полный API доступ</li>
+            <li><span class="tick">✔</span> Приоритетная поддержка</li>
+          </ul>
+          <a href="#try" class="btn outline" style="margin-top:10px">Обсудить</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="try">
+    <div class="container">
+      <h2>Протестировать 7 дней бесплатно</h2>
+      <div class="grid-2">
+        <form class="card" id="lead">
+          <div class="row">
+            <input class="input" placeholder="Имя" name="name" required />
+            <input class="input" placeholder="Email" name="email" type="email" required />
+          </div>
+          <input class="input" placeholder="Сайт для подключения" name="site" />
+          <div class="row">
+            <input class="input" placeholder="Телефон" name="phone" />
+            <input class="input" placeholder="Агентство" name="company" />
+          </div>
+          <button class="btn primary" type="submit">Получить доступ на 7 дней</button>
+          <div class="small">Нажимая кнопку, вы соглашаетесь с политикой обработки данных.</div>
+          <div id="msg" class="success" style="display:none;margin-top:6px">Доступ активирован! Проверьте почту.</div>
+        </form>
+
+        <div class="card">
+          <h3 style="margin-top:0">Что входит в тестовый период</h3>
+          <ul class="list">
+            <li><span class="tick">✔</span> Полный функционал тарифа Pro</li>
+            <li><span class="tick">✔</span> Настройка чувствительности фильтра</li>
+            <li><span class="tick">✔</span> Доступ к статистике и отчетам</li>
+            <li><span class="tick">✔</span> Техническая поддержка</li>
+          </ul>
+          <p class="note" style="margin-top:12px">После тестового периода — переход на выбранный тариф без потери данных.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <div class="container footer">
+      <div>© Antibot Protection, 2025</div>
+      <div class="row">
+        <span class="pill">Поддержка: support@antibot.ru</span>
+        <span class="pill">Политика конфиденциальности</span>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    document.querySelectorAll('a[href^="#"]').forEach(a=>{
+      a.addEventListener('click',e=>{
+        const id=a.getAttribute('href'); if(id==="#"||!id) return;
+        const el=document.querySelector(id); if(!el) return;
+        e.preventDefault(); el.scrollIntoView({behavior:'smooth', block:'start'});
+      })
+    });
+
+    document.getElementById('copy')?.addEventListener('click', async ()=>{
+      const text = document.getElementById('snippet').innerText.trim();
+      try{ await navigator.clipboard.writeText(text);
+        const b=document.getElementById('copy'); b.textContent='Скопировано ✓'; setTimeout(()=>b.textContent='Скопировать код',1500);
+      }catch{ alert('Скопируй вручную'); }
+    });
+
+    document.getElementById('lead').addEventListener('submit', async (e)=>{
+      e.preventDefault();
+      const fd=new FormData(e.target);
+      const payload=Object.fromEntries(fd.entries());
+      try{
+        await fetch('/api/partner-lead',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)});
+        document.getElementById('msg').style.display='block';
+        e.target.reset();
+      }catch(err){
+        alert('Ошибка отправки. Укажи свой endpoint в коде.');
+      }
+    });
+  </script>
+</body>
+</html>
